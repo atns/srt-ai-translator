@@ -10,6 +10,8 @@
 
 Αποσυμπίεσέ το και τρέξε το `SRT_Translator.bat`. Όλες οι εκδόσεις: [Releases](https://github.com/atns/srt-ai-translator/releases).
 
+☕ Αν σε βοήθησε, στήριξέ το (προαιρετικά): [Gumroad](https://tourkos.gumroad.com/l/srt-ai-translator)
+
 ![Το παράθυρο του προγράμματος](docs/menu_preview.png)
 
 ## Τι κάνει
