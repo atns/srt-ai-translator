@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Μεταφραστής Υποτίτλων AI — Αγγλικά → Ελληνικά</title>
+<style>
+  :root{
+    --bg:#0f141c; --card:#171f2b; --card2:#1d2736; --text:#e8eef6; --muted:#93a3b8;
+    --accent:#2dd4bf; --accent-dark:#0d9488; --blue:#38bdf8; --red:#f87171; --green:#4ade80;
+    --border:#2a3648; --amber:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:26px 20px 40px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h1{font-size:24px;margin:0}
+  .sub{color:var(--muted);margin:4px 0 18px;font-size:14px}
+  .status{font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap}
+  .status.ok{color:var(--green)} .status.bad{color:var(--red)} .status.warn{color:var(--amber)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:14px 0}
+  .card h2{font-size:14px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .drop{border:2px dashed var(--border);border-radius:16px;padding:34px 16px;text-align:center;cursor:pointer;background:var(--card);transition:.15s}
+  .drop:hover{border-color:var(--accent-dark)}
+  .drop.over{border-color:var(--accent);background:#13202b}
+  .drop .big{font-size:30px;color:var(--accent)}
+  .drop .t1{font-size:17px;font-weight:700;margin-top:6px}
+  .drop .t2{color:var(--muted);font-size:13px;margin-top:4px}
+  input[type=password],input[type=text]{width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;font-family:Consolas,monospace}
+  input:focus{outline:2px solid var(--accent-dark);border-color:var(--accent-dark)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;background:var(--card2);color:var(--text)}
+  button:hover{filter:brightness(1.15)}
+  button:disabled{opacity:.45;cursor:default;filter:none}
+  button.primary{background:var(--accent-dark);color:#fff;font-size:16px;padding:14px 22px}
+  button.ghost{background:var(--card2);color:var(--muted)}
+  a{color:var(--blue)}
+  .small{font-size:12.5px;color:var(--muted)}
+  .queue{list-style:none;margin:0;padding:0}
+  .queue li{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .queue .name{font-weight:700;word-break:break-all}
+  .queue .meta{color:var(--muted);font-size:12.5px}
+  .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#23403c;color:var(--accent);white-space:nowrap}
+  .badge.done{background:#14532d;color:var(--green)} .badge.err{background:#450a0a;color:var(--red)} .badge.wait{background:#3f3005;color:var(--amber)}
+  .bar{height:14px;background:var(--card2);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+  .bar>div{height:100%;width:0%;background:var(--accent);transition:width .3s}
+  .log{background:#0b1017;border:1px solid var(--border);border-radius:10px;padding:12px;height:150px;overflow:auto;font-family:Consolas,monospace;font-size:12.5px;color:#c9d6e8;white-space:pre-wrap}
+  .toggle{display:inline-flex;background:var(--card2);border-radius:10px;padding:3px;gap:3px}
+  .toggle button{padding:7px 14px;font-size:13px;background:transparent;color:var(--muted)}
+  .toggle button.on{background:var(--accent-dark);color:#fff}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:18px;line-height:1.6}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Μεταφραστής Υποτίτλων AI</h1>
+    <div class="status" id="status">● Ελέγχω…</div>
+  </header>
+  <p class="sub">Αγγλικά → Ελληνικά με AI, όχι Google Translate. Ένα αρχείο, χωρίς εγκατάσταση: το σύρσιμο και η επικόλληση δουλεύουν κανονικά στον browser.</p>
+
+  <div class="card" id="keyCard">
+    <h2>Δωρεάν AI key</h2>
+    <div class="row">
+      <input class="grow" type="password" id="keyInput" placeholder="Επικόλλησε εδώ το Gemini ή Groq key σου (Ctrl+V δουλεύει κανονικά)" autocomplete="off">
+      <button id="showKey" class="ghost" type="button">Εμφάνιση</button>
+      <button id="saveKey" type="button">Αποθήκευση &amp; έλεγχος</button>
+    </div>
+    <p class="small" style="margin:10px 0 0">
+      Δεν έχεις key; Πάρε δωρεάν: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini AI key</a>
+      ή <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq key</a>.
+      Το key μένει μόνο σε αυτόν τον browser, στον υπολογιστή σου, και στέλνεται μόνο απευθείας στη Google/Groq.
+      <span id="keyInfo"></span>
+    </p>
+  </div>
+
+  <div class="drop" id="drop">
+    <div class="big">⬇</div>
+    <div class="t1">Σύρε εδώ τα αγγλικά .srt</div>
+    <div class="t2">ή κάνε κλικ για επιλογή — μπορείς να ρίξεις πολλά επεισόδια μαζί, θα γίνουν με τη σειρά</div>
+  </div>
+  <input type="file" id="fileInput" accept=".srt" multiple class="hidden">
+
+  <ul class="queue" id="queue"></ul>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <span style="font-weight:700">Τόνος:</span>
+        <span class="toggle">
+          <button id="toneNatural" class="on" type="button">Φυσικός</button>
+          <button id="toneFormal" type="button">Επίσημος</button>
+        </span>
+      </div>
+      <span class="small" id="usageInfo"></span>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="small" id="progressText"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary grow" id="convertBtn" disabled>Μετάφραση ▶</button>
+      <button id="pauseBtn" disabled>Παύση</button>
+      <button id="cancelBtn" disabled>Σταμάτα</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Καταγραφή</h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <p class="foot">
+    Πώς δουλεύει: μεταφράζει σε παρτίδες των 20 υποτίτλων με συμφραζόμενα, κρατάει ακριβώς τους χρόνους
+    και σπάει τις γραμμές έως 42 χαρακτήρες. Μία ταινία (~1.200 υπότιτλοι) θέλει περίπου 60 αιτήματα·
+    το δωρεάν όριο του Gemini Flash-Lite είναι περίπου 500 αιτήματα την ημέρα και ξαναγεμίζει στις 10:00 το πρωί ώρα Ελλάδας.
+    Αν σταματήσει στη μέση, η πρόοδος μένει αποθηκευμένη εδώ: ξαναρίξε το ίδιο αρχείο και πάτα Μετάφραση για συνέχεια.
+    Τα ελληνικά αρχεία κατεβαίνουν αυτόματα με κατάληξη .el.srt στον φάκελο λήψεων.
+  </p>
+</div>
+
+<script>
+"use strict";
+/*PURE-START*/
+const SYSTEM_PROMPT =
+  "You are a professional subtitle translator from English to Greek. " +
+  "Translate meaning, not word-by-word. Use natural spoken Greek as in good film subtitles. " +
+  "Render idioms, slang and jokes with the closest natural Greek equivalent. " +
+  "Keep character names unchanged unless a glossary says otherwise. " +
+  "Use context to choose correct gender and formal/informal address consistently. " +
+  "Keep each subtitle SHORT: ideally under 80 characters total, so it fits two lines of 42 characters. " +
+  "Preserve simple formatting tags like <i>...</i> and leading dialogue dashes '- '. " +
+  "Translate bracketed sounds like [door slams] into Greek inside brackets. " +
+  "Do not add explanations. Output ONLY the translated lines, each preceded by its marker.";
+
+const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3})/;
+
+function parseSrt(text) {
+  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/^\ufeff/, "");
+  const blocks = text.trim().split(/\n\s*\n/);
+  const cues = [];
+  for (const block of blocks) {
+    const lines = block.split("\n").map(l => l.replace(/\s+$/, "")).filter(l => l.trim() !== "");
+    if (!lines.length) continue;
+    let ti = -1;
+    for (let i = 0; i < lines.length; i++) if (TIME_RE.test(lines[i])) { ti = i; break; }
+    if (ti < 0) continue;
+    const m = lines[ti].match(TIME_RE);
+    const body = lines.slice(ti + 1).join(" ").replace(/\s+/g, " ").trim();
+    if (!body) continue;
+    cues.push({ index: cues.length + 1, start: m[1], end: m[2], text: body });
+  }
+  return cues;
+}
+
+function stripTags(s) { return s.replace(/<\/?[a-zA-Z]+>/g, ""); }
+
+function wrapSubtitle(text, width) {
+  width = width || 42;
+  text = text.trim();
+  if (text.length <= width) return text;
+  const plain = stripTags(text);
+  if (plain.length <= width * 2) {
+    const words = text.split(/\s+/);
+    let best = null, bestDiff = 1e9;
+    for (let i = 1; i < words.length; i++) {
+      const l1 = words.slice(0, i).join(" "), l2 = words.slice(i).join(" ");
+      const p1 = stripTags(l1).length, p2 = stripTags(l2).length;
+      if (p1 > width || p2 > width) continue;
+      const d = Math.abs(p1 - p2);
+      if (d < bestDiff) { bestDiff = d; best = [l1, l2]; }
+    }
+    if (best) return best[0] + "\n" + best[1];
+  }
+  // Πολύ μακρύ για 2 γραμμές: σπάσε σε έως 3 γραμμές των 42, αντί για μία γραμμή που ξεχειλίζει.
+  const words = text.split(/\s+/), lines = [];
+  let cur = "";
+  for (const w of words) {
+    if (cur && stripTags(cur + " " + w).length > width) { lines.push(cur); cur = w; }
+    else cur = cur ? cur + " " + w : w;
+  }
+  if (cur) lines.push(cur);
+  if (lines.length <= 3) return lines.join("\n");
+  return lines[0] + "\n" + lines[1] + "\n" + lines.slice(2).join(" ");
+}
+
+function buildSrt(cues, translations) {
+  const parts = cues.map(c => {
+    const tr = translations[String(c.index)] || c.text;
+    return c.index + "\n" + c.start + " --> " + c.end + "\n" + wrapSubtitle(tr) + "\n";
+  });
+  return "\ufeff" + parts.join("\n");
+}
+
+function buildPrompt(batch, contextTexts, tone) {
+  const lines = [];
+  lines.push(tone === "formal" ? "Tone: polite/formal Greek where the English is polite."
+                               : "Tone: natural everyday spoken Greek.");
+  if (contextTexts && contextTexts.length) {
+    lines.push("\nContext (previous subtitles, do NOT translate these):");
+    for (const c of contextTexts) lines.push("  " + c);
+  }
+  lines.push("\nTranslate each numbered subtitle. Keep the exact marker before each translation:");
+  for (const cue of batch) lines.push("@@@" + cue.index + "@@@ " + cue.text);
+  return lines.join("\n");
+}
+
+function parseAiResponse(resp, batch) {
+  const found = {};
+  const parts = String(resp).split(/@@@(\d+)@@@/);
+  for (let i = 1; i + 1 < parts.length; i += 2) {
+    const idx = parts[i];
+    let txt = parts[i + 1].replace(/\s*\n\s*/g, " ").trim().replace(/^"+|"+$/g, "").trim();
+    if (txt) found[idx] = txt;
+  }
+  const expected = batch.map(c => String(c.index));
+  if (!expected.every(k => found[k])) return null;
+  const out = {};
+  for (const k of expected) out[k] = found[k];
+  return out;
+}
+
+function detectProvider(key) {
+  if (!key) return null;
+  if (/^gsk_/.test(key)) return "groq";
+  return "gemini";
+}
+
+function outName(name) {
+  return name.replace(/\.srt$/i, "") + ".el.srt";
+}
+
+function fingerprint(name, size, text) {
+  let h = 5381;
+  const s = name + "|" + size + "|" + text.slice(0, 800) + "|" + text.slice(-300);
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return "srtprog:" + h.toString(36);
+}
+
+function decodeSrtBuffer(buf) {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+  catch (e) { return new TextDecoder("windows-1252").decode(buf); }
+}
+/*PURE-END*/
+
+/* ---------------- AI κλήσεις ---------------- */
+const GEMINI_CANDIDATES = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+const GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+
+class ApiError extends Error {
+  constructor(status, message, retryAfter) {
+    super(message); this.status = status; this.retryAfter = retryAfter || null;
+  }
+}
+
+function parseRetryAfter(resp, bodyText) {
+  const h = resp.headers && resp.headers.get ? resp.headers.get("Retry-After") : null;
+  if (h && /^\d+$/.test(h)) return parseInt(h, 10);
+  const m = /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(bodyText || "");
+  if (m) return Math.ceil(parseFloat(m[1]));
+  return null;
+}
+
+async function callGemini(key, model, system, user, useSafetyOff) {
+  const body = {
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ parts: [{ text: user }] }],
+    generationConfig: { temperature: 0.3 }
+  };
+  if (useSafetyOff !== false) {
+    body.safetySettings = ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH",
+      "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]
+      .map(c => ({ category: c, threshold: "BLOCK_NONE" }));
+  }
+  let resp;
+  try {
+    resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(model) + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body)
+    });
+  } catch (e) { throw new ApiError(0, "Πρόβλημα σύνδεσης: " + e.message); }
+  const text = await resp.text();
+  if (!resp.ok) {
+    if (resp.status === 400 && useSafetyOff !== false && /safety/i.test(text))
+      return callGemini(key, model, system, user, false);
+    throw new ApiError(resp.status, "Gemini " + resp.status + ": " + text.slice(0, 200), parseRetryAfter(resp, text));
+  }
+  const data = JSON.parse(text);
+  const cand = data.candidates && data.candidates[0];
+  const parts = cand && cand.content && cand.content.parts;
+  if (!parts) throw new ApiError(-1, "Η απάντηση του AI ήταν κενή ή μπλοκαρισμένη");
+  return parts.map(p => p.text || "").join("");
+}
+
+async function callGroq(key, model, system, user) {
+  let resp;
+  try {
+    resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ model, temperature: 0.3,
+        messages: [{ role: "system", content: system }, { role: "user", content: user }] })
+    });
+  } catch (e) { throw new ApiError(0, "Πρόβλημα σύνδεσης: " + e.message); }
+  const text = await resp.text();
+  if (!resp.ok) throw new ApiError(resp.status, "Groq " + resp.status + ": " + text.slice(0, 200), parseRetryAfter(resp, text));
+  const data = JSON.parse(text);
+  return data.choices[0].message.content;
+}
+
+/* Καλεί το AI με εναλλαγή μοντέλου σε 404. Επιστρέφει {text, model}. */
+async function callAI(state, system, user, log) {
+  const candidates = state.provider === "groq" ? GROQ_MODELS : GEMINI_CANDIDATES;
+  const ordered = state.model ? [state.model].concat(candidates.filter(c => c !== state.model)) : candidates;
+  let lastErr = null;
+  for (const model of ordered) {
+    try {
+      const text = state.provider === "groq"
+        ? await callGroq(state.key, model, system, user)
+        : await callGemini(state.key, model, system, user);
+      if (state.model !== model) {
+        if (state.model) log("  Το μοντέλο " + state.model + " δεν είναι διαθέσιμο για το key σου. Χρησιμοποιώ " + model + ".");
+        state.model = model;
+        try { localStorage.setItem("srtModel:" + state.provider, model); } catch (e) {}
+      }
+      bumpUsage();
+      return text;
+    } catch (e) {
+      lastErr = e;
+      if (e instanceof ApiError && e.status === 404 && model !== ordered[ordered.length - 1]) {
+        log("  Μοντέλο " + model + ": 404, δοκιμάζω επόμενο…");
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr;
+}
+
+function bumpUsage() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const k = "srtUsage:" + today;
+    localStorage.setItem(k, String((parseInt(localStorage.getItem(k) || "0", 10) + 1)));
+    updateUsageInfo();
+  } catch (e) {}
+}
+
+/* ---------------- Μετάφραση παρτίδας ---------------- */
+function sleep(ms, ctl) {
+  return new Promise((resolve, reject) => {
+    const t0 = Date.now();
+    const tick = () => {
+      if (ctl && ctl.cancelled) return reject(new Error("__cancelled__"));
+      if (ctl && ctl.paused) { setTimeout(tick, 300); return; }
+      if (Date.now() - t0 >= ms) return resolve();
+      setTimeout(tick, Math.min(250, ms));
+    };
+    tick();
+  });
+}
+
+async function translateBatch(state, batch, contextTexts, tone, ctl, log, failed) {
+  const user = buildPrompt(batch, contextTexts, tone);
+  let lastErr = null, lastWasApi = false;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      const resp = await callAI(state, SYSTEM_PROMPT, user, log);
+      const parsed = parseAiResponse(resp, batch);
+      if (parsed) return parsed;
+      lastErr = new Error("Η απάντηση του AI δεν είχε όλα τα markers");
+      lastWasApi = false;
+    } catch (e) {
+      if (e.message === "__cancelled__") throw e;
+      lastErr = e; lastWasApi = true;
+      if (e instanceof ApiError && [401, 403, 404].includes(e.status)) {
+        const msg = e.status === 401 ? "Λάθος ή άκυρο API key (401). Έλεγξε το key."
+          : e.status === 403 ? "Απαγορεύτηκε η πρόσβαση (403). Ίσως το key δεν έχει δικαίωμα."
+          : "Δεν βρέθηκε κανένα διαθέσιμο μοντέλο (404) για το key σου.";
+        throw new Error("__fatal__" + msg);
+      }
+      if (e instanceof ApiError && e.status === 429) {
+        const wait = e.retryAfter || Math.min(60, 15 * (attempt + 1));
+        log("  Όριο δωρεάν χρήσης (429). Περιμένω " + wait + "s και συνεχίζω…");
+        await sleep(wait * 1000, ctl);
+        continue;
+      }
+    }
+    if (attempt < 4) {
+      const wait = 3 * (attempt + 1);
+      log("  …προσπάθεια " + (attempt + 2) + " σε " + wait + "s (" + lastErr.message + ")");
+      await sleep(wait * 1000, ctl);
+    }
+  }
+  if (lastWasApi) throw new Error("__fatal__" + lastErr.message);
+  if (batch.length > 1) {
+    const mid = Math.floor(batch.length / 2);
+    log("  …χωρίζω την παρτίδα (" + batch.length + " -> " + mid + "+" + (batch.length - mid) + ")");
+    const a = await translateBatch(state, batch.slice(0, mid), contextTexts, tone, ctl, log, failed);
+    const ctx2 = contextTexts.concat(batch.slice(0, mid).map(c => c.text)).slice(-2);
+    const b = await translateBatch(state, batch.slice(mid), ctx2, tone, ctl, log, failed);
+    return Object.assign({}, a, b);
+  }
+  log("  !! Απέτυχε ο υπότιτλος #" + batch[0].index + " — κρατάω το αγγλικό κείμενο.");
+  failed.push(batch[0].index);
+  const out = {}; out[String(batch[0].index)] = batch[0].text;
+  return out;
+}
+
+/* ---------------- UI ---------------- */
+const $ = id => document.getElementById(id);
+const state = { key: "", provider: null, model: null, ready: false, tone: "natural" };
+const ctl = { running: false, paused: false, cancelled: false };
+let queue = []; // {file, name, cues, translations, fp, status, blobUrl, failed}
+
+function log(msg) {
+  const el = $("log");
+  el.textContent += msg + "\n";
+  el.scrollTop = el.scrollHeight;
+}
+function setStatus(text, cls) {
+  const s = $("status"); s.textContent = text; s.className = "status " + (cls || "");
+}
+function updateUsageInfo() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const n = parseInt(localStorage.getItem("srtUsage:" + today) || "0", 10);
+    $("usageInfo").textContent = n ? ("Αιτήματα σήμερα από εδώ: " + n + " / ~500") : "";
+  } catch (e) {}
+}
+function updateConvert() {
+  const hasPending = queue.some(q => q.status === "ready" || q.status === "stopped");
+  $("convertBtn").disabled = !(state.ready && hasPending && !ctl.running);
+  $("pauseBtn").disabled = !ctl.running;
+  $("cancelBtn").disabled = !ctl.running;
+  $("pauseBtn").textContent = ctl.paused ? "Συνέχεια" : "Παύση";
+}
+
+async function checkKey() {
+  if (!state.key) { setStatus("● Χρειάζεται key", "bad"); state.ready = false; updateConvert(); return; }
+  setStatus("● Ελέγχω key…", "");
+  const batch = [
+    { index: 1, text: "Break a leg tonight, Sarah." },
+    { index: 2, text: "It's raining cats and dogs out there." }
+  ];
+  try {
+    const resp = await callAI(state, SYSTEM_PROMPT, buildPrompt(batch, [], "natural"), log);
+    const parsed = parseAiResponse(resp, batch);
+    const ok = parsed && !/Break a leg/.test(parsed["1"]) && !/raining cats/.test(parsed["2"]);
+    if (ok) {
+      state.ready = true;
+      setStatus("● Έτοιμο", "ok");
+      $("keyInfo").textContent = "Μοντέλο: " + state.model + ". Ο έλεγχος πέρασε: «" + parsed["1"] + "»";
+      log("Ο αυτόματος έλεγχος πέρασε. Μοντέλο: " + state.model);
+    } else {
+      state.ready = false; setStatus("● Ο έλεγχος δεν πέρασε", "bad");
+      log("Ο έλεγχος δεν πέρασε: η απάντηση δεν ήταν ελληνική μετάφραση.");
+    }
+  } catch (e) {
+    state.ready = false; setStatus("● Ο έλεγχος απέτυχε", "bad");
+    log("Ο έλεγχος απέτυχε: " + e.message.replace(/^__fatal__/, ""));
+  }
+  updateConvert();
+}
+
+function saveKeyFromInput() {
+  const k = $("keyInput").value.trim();
+  if (!k) { log("Βάλε πρώτα το key."); return; }
+  state.key = k;
+  state.provider = detectProvider(k);
+  state.model = null;
+  try {
+    localStorage.setItem("srtKey", k);
+    localStorage.removeItem("srtModel:" + state.provider);
+  } catch (e) {}
+  log("Το key σώθηκε σε αυτόν τον browser. Κάνω έλεγχο…");
+  checkKey();
+}
+
+async function addFiles(fileList) {
+  for (const file of fileList) {
+    if (!/\.srt$/i.test(file.name)) { log("Παραλείπω (όχι .srt): " + file.name); continue; }
+    const buf = await file.arrayBuffer();
+    const text = decodeSrtBuffer(buf);
+    const cues = parseSrt(text);
+    if (!cues.length) { log("Δεν βρέθηκαν υπότιτλοι στο: " + file.name); continue; }
+    const fp = fingerprint(file.name, file.size, text);
+    let translations = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(fp) || "{}");
+      if (saved && saved.translations) translations = saved.translations;
+    } catch (e) {}
+    const done = Object.keys(translations).length;
+    queue.push({ file, name: file.name, cues, translations, fp,
+                 status: "ready", blobUrl: null, failed: [] });
+    log("Προστέθηκε: " + file.name + " (" + cues.length + " υπότιτλοι" +
+        (done ? ", " + done + " ήδη έτοιμοι από προηγούμενη προσπάθεια" : "") + ")");
+  }
+  renderQueue(); updateConvert();
+}
+
+function renderQueue() {
+  const ul = $("queue"); ul.innerHTML = "";
+  for (const q of queue) {
+    const li = document.createElement("li");
+    const total = q.cues.length;
+    const done = Object.keys(q.translations).length;
+    const batches = Math.ceil(total / 20);
+    const est = Math.max(1, Math.round(batches * 7 / 60));
+    const badge = q.status === "done" ? '<span class="badge done">Έτοιμο ✓</span>'
+      : q.status === "running" ? '<span class="badge">Μεταφράζεται…</span>'
+      : q.status === "stopped" ? '<span class="badge wait">Σταμάτησε — συνέχεια διαθέσιμη</span>'
+      : q.status === "error" ? '<span class="badge err">Σφάλμα</span>'
+      : '<span class="badge">Έτοιμο για μετάφραση</span>';
+    li.innerHTML = '<div class="grow"><div class="name"></div><div class="meta"></div></div>' + badge;
+    li.querySelector(".name").textContent = "📄 " + q.name;
+    li.querySelector(".meta").textContent =
+      total + " υπότιτλοι • " + done + "/" + total + " έτοιμοι • έξοδος: " + outName(q.name) +
+      " • εκτίμηση ~" + est + " λεπτά • ~" + batches + " αιτήματα";
+    if (q.blobUrl) {
+      const a = document.createElement("a");
+      a.href = q.blobUrl; a.download = outName(q.name); a.textContent = "Κατέβασμα";
+      a.style.fontWeight = "700";
+      li.appendChild(a);
+    }
+    ul.appendChild(li);
+  }
+}
+
+function saveProgress(q) {
+  try { localStorage.setItem(q.fp, JSON.stringify({ translations: q.translations })); } catch (e) {}
+}
+
+async function translateOne(q) {
+  q.status = "running"; q.failed = [];
+  renderQueue();
+  const total = q.cues.length;
+  const pending = q.cues.filter(c => !(String(c.index) in q.translations));
+  let done = total - pending.length;
+  const delayMs = state.provider === "groq" ? 10000 : 4000;
+  log("Ξεκινάω: " + q.name + " → " + outName(q.name) + (done ? " (συνέχεια από " + done + ")" : ""));
+  for (let i = 0; i < pending.length; i += 20) {
+    if (ctl.cancelled) throw new Error("__cancelled__");
+    const batch = pending.slice(i, i + 20);
+    const context = q.cues.filter(c => c.index < batch[0].index).slice(-2).map(c => c.text);
+    const result = await translateBatch(state, batch, context, state.tone, ctl, log, q.failed);
+    Object.assign(q.translations, result);
+    saveProgress(q);
+    done += batch.length;
+    const pct = Math.round(done * 100 / total);
+    $("barFill").style.width = pct + "%";
+    $("progressText").textContent = q.name + ": " + done + " / " + total + " υπότιτλοι • " + pct + "%";
+    renderQueue();
+    if (i + 20 < pending.length) await sleep(delayMs, ctl);
+  }
+  const srtText = buildSrt(q.cues, q.translations);
+  const blob = new Blob([srtText], { type: "text/plain;charset=utf-8" });
+  q.blobUrl = URL.createObjectURL(blob);
+  q.status = "done";
+  try { localStorage.removeItem(q.fp); } catch (e) {}
+  renderQueue();
+  const a = document.createElement("a");
+  a.href = q.blobUrl; a.download = outName(q.name);
+  document.body.appendChild(a); a.click(); a.remove();
+  log("✅ Έτοιμο: " + outName(q.name) + " (κατέβηκε στον φάκελο λήψεων)" +
+      (q.failed.length ? " — προσοχή: " + q.failed.length + " υπότιτλοι έμειναν αγγλικοί (#" + q.failed.slice(0, 10).join(", #") + ")" : ""));
+}
+
+async function runQueue() {
+  if (ctl.running) return;
+  ctl.running = true; ctl.cancelled = false; ctl.paused = false;
+  updateConvert();
+  try {
+    for (const q of queue) {
+      if (q.status === "done") continue;
+      if (ctl.cancelled) break;
+      try {
+        await translateOne(q);
+      } catch (e) {
+        if (e.message === "__cancelled__") {
+          q.status = "stopped"; saveProgress(q); renderQueue();
+          log("Σταμάτησε. Η πρόοδος σώθηκε — πάτα Μετάφραση για συνέχεια.");
+          break;
+        }
+        const msg = e.message.replace(/^__fatal__/, "");
+        q.status = "stopped"; saveProgress(q); renderQueue();
+        log("⚠️ Σταμάτησε στο " + q.name + ": " + msg);
+        log("Η πρόοδος σώθηκε. Πάτα ξανά «Μετάφραση» αργότερα και θα συνεχίσει από εκεί — δεν χάθηκε τίποτα.");
+        break;
+      }
+    }
+  } finally {
+    ctl.running = false; ctl.paused = false;
+    updateConvert();
+  }
+}
+
+function init() {
+  const drop = $("drop"), fileInput = $("fileInput");
+  drop.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => { addFiles(fileInput.files); fileInput.value = ""; });
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.add("over");
+  }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.remove("over");
+  }));
+  drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+  document.addEventListener("dragover", e => e.preventDefault());
+  document.addEventListener("drop", e => e.preventDefault());
+
+  $("saveKey").addEventListener("click", saveKeyFromInput);
+  $("keyInput").addEventListener("keydown", e => { if (e.key === "Enter") saveKeyFromInput(); });
+  $("showKey").addEventListener("click", () => {
+    const inp = $("keyInput");
+    inp.type = inp.type === "password" ? "text" : "password";
+    $("showKey").textContent = inp.type === "password" ? "Εμφάνιση" : "Απόκρυψη";
+  });
+  $("toneNatural").addEventListener("click", () => setTone("natural"));
+  $("toneFormal").addEventListener("click", () => setTone("formal"));
+  $("convertBtn").addEventListener("click", runQueue);
+  $("pauseBtn").addEventListener("click", () => { ctl.paused = !ctl.paused; updateConvert(); });
+  $("cancelBtn").addEventListener("click", () => { ctl.cancelled = true; ctl.paused = false; });
+
+  try {
+    const k = localStorage.getItem("srtKey");
+    if (k) {
+      state.key = k; state.provider = detectProvider(k);
+      state.model = localStorage.getItem("srtModel:" + state.provider);
+      $("keyInput").value = k;
+      log("Χρησιμοποιώ το key που είχες ήδη βάλει σε αυτόν τον browser.");
+      checkKey();
+    } else {
+      setStatus("● Χρειάζεται key", "bad");
+      log("Βάλε το δωρεάν key σου παραπάνω (μία φορά) και μετά σύρε το .srt.");
+    }
+  } catch (e) { setStatus("● Χρειάζεται key", "bad"); }
+  updateUsageInfo(); updateConvert();
+}
+
+function setTone(t) {
+  state.tone = t;
+  $("toneNatural").className = t === "natural" ? "on" : "";
+  $("toneFormal").className = t === "formal" ? "on" : "";
+}
+
+if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

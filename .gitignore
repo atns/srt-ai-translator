@@ -1,0 +1,15 @@
+# Το API key μένει μόνο τοπικά — ποτέ στο αποθετήριο
+.env
+app/.env
+
+# Πρόοδος μετάφρασης και αρχεία σφαλμάτων
+*.progress.json
+srt_translator_crash.log
+
+# Python
+__pycache__/
+*.pyc
+
+# Μεταφρασμένα αρχεία εκτός δειγμάτων
+*.el.srt
+!samples/*.el.srt
