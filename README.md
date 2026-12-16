@@ -4,6 +4,12 @@
 
 *Free AI subtitle translator (English → Greek) with a drag-and-drop window. Runs locally with your own free Gemini or Groq API key.*
 
+## ⬇️ Κατέβασμα / Download
+
+**[Κατέβασε το srt-ai-translator-v6.2.zip](https://github.com/atns/srt-ai-translator/releases/download/v6.2/srt-ai-translator-v6.2.zip)**
+
+Αποσυμπίεσέ το και τρέξε το `SRT_Translator.bat`. Όλες οι εκδόσεις: [Releases](https://github.com/atns/srt-ai-translator/releases).
+
 ![Το παράθυρο του προγράμματος](docs/menu_preview.png)
 
 ## Τι κάνει
